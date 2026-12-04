@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Gerador de URL para compartilhamento</title>
+  <style>
+    :root {
+      --bg: #f3f5f9; --panel: #fff; --text: #172033; --muted: #687386;
+      --line: #e3e8f0; --primary: #2563eb; --primary-dark: #1d4ed8;
+      --green: #087f5b; --soft: #eff6ff; --warning: #fff8e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #e8efff 0, transparent 34%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(900px, calc(100% - 32px)); margin: 42px auto; }
+    header { margin-bottom: 24px; }
+    .eyebrow { color: var(--primary); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 7px 0 8px; font-size: clamp(27px, 4vw, 38px); line-height: 1.12; letter-spacing: -.04em; }
+    .intro { margin: 0; color: var(--muted); max-width: 720px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 12px 35px rgba(23,32,51,.07); margin: 18px 0; }
+    h2 { margin: 0 0 15px; font-size: 18px; letter-spacing: -.02em; }
+    label { display: block; margin: 13px 0 6px; font-size: 13px; font-weight: 750; }
+    input, select {
+      width: 100%; min-height: 45px; border: 1px solid #cfd7e4; border-radius: 10px;
+      padding: 10px 12px; color: var(--text); background: #fff; font: inherit;
+    }
+    input:focus, select:focus { outline: 3px solid #dbeafe; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    button {
+      border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer;
+      font: 700 14px system-ui, sans-serif; transition: .15s ease;
+    }
+    button:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 2px; }
+    .primary { color: white; background: var(--primary); }
+    .primary:hover { background: var(--primary-dark); }
+    .secondary { color: #243047; background: #edf1f7; }
+    .secondary:hover { background: #e1e7f0; }
+    .result { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 13px; overflow-wrap: anywhere; min-height: 50px; }
+    .result a { color: #0759c7; text-decoration: none; }
+    .result a:hover { text-decoration: underline; }
+    .status { min-height: 22px; margin: 8px 0 0; color: var(--green); font-size: 13px; font-weight: 650; }
+    .warning { background: var(--warning); border: 1px solid #f2dfaa; border-radius: 12px; padding: 13px 15px; color: #6d5215; font-size: 13px; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .table th, .table td { padding: 11px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+    .table th { color: var(--muted); font-size: 12px; }
+    .table code { overflow-wrap: anywhere; color: #34415a; }
+    .small-btn { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+    footer { color: var(--muted); text-align: center; font-size: 12px; padding: 8px 0 30px; }
+    @media (max-width: 620px) {
+      .wrap { margin: 24px auto; }
+      .panel { padding: 18px; }
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      .table th:nth-child(2), .table td:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Ferramenta local · sem login</div>
+      <h1>Gerador de links para compartilhar</h1>
+      <p class="intro">Cole o endereço de uma notícia e gere uma variação com um identificador único, como no exemplo Python com data e hora.</p>
+    </header>
+
+    <section class="panel">
+      <h2>1. Endereço da notícia</h2>
+      <label for="url">URL original</label>
+      <input id="url" type="url" value="https://www.sp.senai.br/noticia/provei-completa-25-anos-como-referencia-na-avaliacao-de-educacao-profissional" placeholder="https://exemplo.com/noticia">
+      <p class="hint">Cole a URL completa, começando com https://</p>
+
+      <div class="grid">
+        <div>
+          <label for="parameter">Parâmetro</label>
+          <select id="parameter">
+            <option value="v">v (versão/data-hora)</option>
+            <option value="t">t (timestamp)</option>
+            <option value="teste">teste</option>
+            <option value="share">share</option>
+            <option value="utm_source">utm_source</option>
+          </select>
+        </div>
+        <div>
+          <label for="valueMode">Valor gerado</label>
+          <select id="valueMode">
+            <option value="datetime">Data e hora atual (AAAAMMDDHHMMSS)</option>
+            <option value="timestamp">Timestamp em milissegundos</option>
+            <option value="random">Código aleatório</option>
+            <option value="fixed">Valor fixo: 123</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="generate">Gerar URL</button>
+        <button class="secondary" id="copy" type="button">Copiar URL</button>
+        <button class="secondary" id="open" type="button">Abrir link</button>
+      </div>
+
+      <label for="output">URL gerada</label>
+      <div class="result" id="output" aria-live="polite">A URL gerada aparecerá aqui.</div>
+      <p class="status" id="status" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Gerar algumas variações para comparar</h2>
+      <p class="intro">Cria exemplos com parâmetros diferentes. Você pode copiar cada um e testar no WhatsApp.</p>
+      <div class="actions">
+        <button class="primary" id="variations">Gerar variações</button>
+        <button class="secondary" id="copyAll">Copiar todas</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table">
+          <thead><tr><th>Tipo</th><th>Exemplo de parâmetro</th><th>URL</th><th>Ação</th></tr></thead>
+          <tbody id="variationRows">
+            <tr><td colspan="4" style="color:#687386">As variações aparecerão aqui.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="warning">
+      <strong>Importante:</strong> mudar a URL pode fazer o WhatsApp tentar buscar uma prévia nova, mas não garante que a imagem e o título aparecerão. Se o robô do WhatsApp não conseguir acessar a página ou a imagem, trocar o parâmetro não corrige o bloqueio. Use essas variações apenas para diagnóstico.
+    </div>
+
+    <footer>O processamento acontece no seu navegador. Este gerador não envia nem armazena os links.</footer>
+  </main>
+
+  <script>
+    const urlInput = document.getElementById('url');
+    const parameterInput = document.getElementById('parameter');
+    const valueModeInput = document.getElementById('valueMode');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+    const variationRows = document.getElementById('variationRows');
+    let generatedUrl = '';
+    let generatedVariations = [];
+
+    function getBaseUrl() {
+      const raw = urlInput.value.trim();
+      if (!raw) throw new Error('Cole o endereço da notícia.');
+      const parsed = new URL(raw);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Use um endereço HTTP ou HTTPS.');
+      return parsed;
+    }
+
+    function makeValue(mode) {
+      const now = new Date();
+      if (mode === 'datetime') {
+        const pad = n => String(n).padStart(2, '0');
+        return `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      }
+      if (mode === 'timestamp') return String(Date.now());
+      if (mode === 'random') return Math.random().toString(36).slice(2, 10);
+      return '123';
+    }
+
+    function addParameter(url, key, value) {
+      const copy = new URL(url.href);
+      copy.searchParams.set(key, value);
+      return copy.href;
+    }
+
+    function renderUrl(url) {
+      output.replaceChildren();
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      output.appendChild(a);
+    }
+
+    function generate() {
+      try {
+        const base = getBaseUrl();
+        const key = parameterInput.value;
+        const value = makeValue(valueModeInput.value);
+        generatedUrl = addParameter(base, key, value);
+        renderUrl(generatedUrl);
+        status.textContent = 'URL gerada. Agora você pode copiá-la e testar no WhatsApp.';
+      } catch (err) {
+        generatedUrl = '';
+        output.textContent = 'Não foi possível gerar a URL.';
+        status.textContent = err.message;
+        status.style.color = '#b42318';
+      }
+    }
+
+    async function copyText(text) {
+      if (!text) throw new Error('Gere uma URL primeiro.');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('Não foi possível copiar automaticamente. Selecione e copie o endereço.');
+      }
+    }
+
+    document.getElementById('generate').addEventListener('click', generate);
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      try {
+        if (!generatedUrl) generate();
+        await copyText(generatedUrl);
+        status.style.color = '#087f5b';
+        status.textContent = 'URL copiada para a área de transferência.';
+      } catch (err) {
+        status.style.color = '#b42318';
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById('open').addEventListener('click', () => {
+      if (!generatedUrl) generate();
+      if (generatedUrl) window.open(generatedUrl, '_blank', 'noopener');
+    });
+
+    document.getElementById('variations').addEventListener('click', () => {
+      try {
+        const base = getBaseUrl();
+        const stamp = makeValue('datetime');
+        const rows = [
+          ['Versão + data/hora', 'v=' + stamp, addParameter(base, 'v', stamp)],
+          ['Timestamp', 't=' + Date.now(), addParameter(base, 't', String(Date.now()))],
+          ['Identificador de teste', 'teste=' + stamp, addParameter(base, 'teste', stamp)],
+          ['Compartilhamento', 'share=whatsapp', addParameter(base, 'share', 'whatsapp')],
+          ['Origem UTM', 'utm_source=whatsapp', addParameter(base, 'utm_source', 'whatsapp')]
+        ];
+        generatedVariations = rows.map(row => row[2]);
+        variationRows.replaceChildren();
+        rows.forEach(([name, example, link], index) => {
+          const tr = document.createElement('tr');
+          const nameTd = document.createElement('td'); nameTd.textContent = name;
+          const exampleTd = document.createElement('td'); exampleTd.textContent = example;
+          const linkTd = document.createElement('td'); const code = document.createElement('code'); code.textContent = link; linkTd.appendChild(code);
+          const actionTd = document.createElement('td'); const btn = document.createElement('button');
+          btn.className = 'secondary small-btn'; btn.textContent = 'Copiar';
+          btn.addEventListener('click', async () => {
+            try { await copyText(link); status.style.color = '#087f5b'; status.textContent = `Variação "${name}" copiada.`; }
+            catch (err) { status.style.color = '#b42318'; status.textContent = err.message; }
+          });
+          actionTd.appendChild(btn);
+          tr.append(nameTd, exampleTd, linkTd, actionTd);
+          variationRows.appendChild(tr);
+        });
+        status.style.color = '#087f5b';
+        status.textContent = 'Cinco variações geradas. Teste uma por vez no WhatsApp.';
+      } catch (err) {
+        status.style.color = '#b42318';
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById('copyAll').addEventListener('click', async () => {
+      try {
+        if (!generatedVariations.length) document.getElementById('variations').click();
+        if (generatedVariations.length) {
+          await copyText(generatedVariations.join('\n'));
+          status.style.color = '#087f5b';
+          status.textContent = 'Todas as variações foram copiadas.';
+        }
+      } catch (err) {
+        status.style.color = '#b42318';
+        status.textContent = err.message;
+      }
+    });
+
+    generate();
+  </script>
+</body>
+</html>
